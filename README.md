@@ -62,7 +62,7 @@ checks a project against it. `check` assembles the program; the web version is t
 ## Builder image
 
 `builder.Dockerfile` bakes the pipeline's build-step dependencies
-(ACME assembler, cc65, Oscar64 + make) into `git.teletypegames.org/build/c64-builder`,
+(ACME assembler, cc65 with ip65, Oscar64, cc1541 + make) into `git.teletypegames.org/build/c64-builder`,
 so the build step no longer runs `apt-get` on every run (VICE is a
 local-dev tool only and is not included). It is the base of the dev
 container too, so it is built for amd64 (the CI runner) and arm64 (Apple
@@ -104,19 +104,14 @@ its 1541 and autostarts the first program.
 
 ## Disk releases
 
-A program too big for one PRG ships on a disk: the marker says `media: d64`
-(WarpEngine 5.8+), the build step runs `make <name>.d64`, and the `.d64` is the
-release's cartridge in place of the PRG. The builder image carries `cc1541`
-for the Makefile to write the image with (or `oscar64 -d64=`):
-
-```make
-$(PROJECT).d64: $(PROJECT).prg data.bin
-	cc1541 -n "MY GAME" -i "TT" -f "MYGAME" -w $(PROJECT).prg -f "DATA" -w data.bin $@
-```
+A program too big for one PRG ships on a disk: the marker says `media: d64`,
+the build step builds the PRG and writes `<name>.d64` around it with `cc1541`,
+and the `.d64` is the release's package in place of the PRG. The pipeline never
+runs the repo's Makefile; the marker only picks the toolchain (`build: acme`,
+`oscar64` or `cc65`, see the WarpEngine README):
 
 ```yaml
 platform: c64
-build: make
 media: d64
 ```
 
