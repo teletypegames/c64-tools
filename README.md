@@ -35,7 +35,7 @@ spirit as [tic80-tools](../tic80-tools).
 
 ## Makefile contract
 
-The Makefile has the targets every WarpEngine template shares: `build`, `run`, `check` (the CI's check step runs it in the builder image),
+The Makefile has the targets every WarpEngine template shares: `build`, `run`, `check` (local checks; the CI runs only the checks the marker turns on),
 `clean`. `warp-engine check makefile` of the
 [WarpEngine CLI](https://wiki.teletypegames.org/godoc/warp-engine-cli/latest/cmd/warp-engine/)
 checks a project against it. `check` assembles the program; the web version is the
@@ -101,6 +101,15 @@ the title and the game name) in the working directory and writes
 `player/LICENSES.txt` goes into every bundle (yapeSDL is GPL-2). A `.d64` is
 copied as `<game>.d64` and the launcher hands it to yapeSDL, which mounts it in
 its 1541 and autostarts the first program.
+
+## C projects and their checks
+
+A C project says its toolchain in the marker (`build: oscar64` or `cc65`); the pipeline
+compiles every `src/**/*.c` except the `host/` folders. `format: clang-format` checks the
+style with the image's pinned clang-format, `test: host` builds and runs every
+`test/*_test.c` with gcc (`TEST_ROOT` is an empty folder), and `test: all` also runs every
+`test/*_sim.c` on Oscar64's emulator. The exact source sets are in the WarpEngine README
+(*The `c64` and `plus4` platforms*). A generated source carries `/* clang-format off */`.
 
 ## Disk releases
 
