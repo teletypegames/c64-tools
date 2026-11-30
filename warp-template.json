@@ -2,7 +2,10 @@
   "files": {
     "example-makefile.make": "Makefile",
     "example-tasks.json": ".vscode/tasks.json",
-    "hello/main.asm": "main.asm"
+    "hello/main.asm": "main.asm",
+    "example-claude.md": "CLAUDE.md",
+    "example-assets-readme.md": "assets_src/README.md",
+    "example-paint.json": ".warpengine/paint.json"
   },
   "devcontainer": {
     "files": {
