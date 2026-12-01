@@ -10,7 +10,7 @@ spirit as [tic80-tools](../tic80-tools).
   marker (`platform: c64`): the full pipeline (version → build → package → artifact → publish) is served by the update server's Woodpecker
   configuration extension — preview it with
   `curl "https://teletypegames.org/build/config?platform=c64"`.
-- `metadata.json` (written by New Game, not kept here) — catalog metadata; the `version` field drives
+- `we.metadata.json` (written by New Game, not kept here) — catalog metadata; the `version` field drives
   the pipeline's version step, the rest (`name`, `title`, `author`, `desc`, `site`,
   `repo`, `license`) is what `SoftwareUpdater::C64Service` writes into
   the DB (`site` becomes the "Source Code", `repo` the "Repository"
@@ -32,7 +32,7 @@ spirit as [tic80-tools](../tic80-tools).
   `main.asm`, and under its `devcontainer` key the dev container (its files
   filled with `{title}` and `{builderImage}`, its tasks merged), so a new project builds (`make build`, or the served pipeline's
   `acme -f cbm -o <name>.prg main.asm`) and runs (`make run`, x64sc) right away.
-  The toolbox writes the marker, `metadata.json` and `README.md` itself.
+  The toolbox writes the marker, `we.metadata.json` and `README.md` itself.
 
 ## Makefile contract
 
@@ -46,7 +46,7 @@ checks a project against it. `check` assembles the program; the web version is t
 
 1. Copy `example-makefile.make` to `Makefile`, set `PROJECT` (and
    `TARGET` if the .prg name differs from `$(PROJECT).prg`).
-2. Create `metadata.json` (the keys above) and fill it in;
+2. Create `we.metadata.json` (the keys above) and fill it in;
    `name` must match `PROJECT`.
 3. Create `.woodpecker.yaml` with the line `platform: c64` (a one-line marker — the
    pipeline itself is served by the update server; add `name:` when the
@@ -89,7 +89,7 @@ as the `exporter` image):
   writes `EmulationLevel` into the user's `yape.conf` (2 = C64, 0 = Plus/4 and C16)
   and `RamMask` (`3fff` = 16 KB for the C16, `ffff` = 64 KB; every launcher
   writes it, because `yape.conf` is shared by all the games), turns the speed/frame counter off (`DisplayFrameRate = 0`) and autostarts
-  `<game>.prg`. `<game>` is the `name` in `metadata.json`: the
+  `<game>.prg`. `<game>` is the `name` in `we.metadata.json`: the
   catalog registers the software under it, and the store clients pick the
   program named after the software, so the launcher has to carry that name
   even when the pipeline's `<name>` (the repo slug or the marker's `name:`)
@@ -97,7 +97,7 @@ as the `exporter` image):
 
 `player/commodore-pack <c64|plus4|c16> <name> <version>` is the entry point the
 pipeline calls; it expects `<name>-<version>.prg` or a disk image
-`<name>-<version>.d64` (and `metadata.json` for
+`<name>-<version>.d64` (and `we.metadata.json` for
 the title and the game name) in the working directory and writes
 `<name>-<version>-linux-x64.zip`, `-win-x64.zip` and `-mac-arm64.zip` next to it.
 `player/LICENSES.txt` goes into every bundle (yapeSDL is GPL-2). A `.d64` is

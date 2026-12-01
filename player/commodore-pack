@@ -2,13 +2,13 @@
 # commodore-pack <c64|plus4|c16> <name> <version>
 #
 # Expects <name>-<version>.prg, or a disk image <name>-<version>.d64 (and
-# optionally metadata.json) in the working directory and produces, next to it:
+# optionally we.metadata.json) in the working directory and produces, next to it:
 #   <name>-<version>-linux-x64.zip       yapeSDL + libSDL2 + launcher
 #   <name>-<version>-win-x64.zip         yapeSDL.exe + SDL2.dll + launcher
 #   <name>-<version>-mac-arm64.zip       yapeSDL.app (Apple Silicon) + launcher
 #
 # <name> is the pipeline's name and only names the archives. Inside them the
-# launcher and the .prg (or .d64) carry the "name" from metadata.json, which is the name
+# launcher and the .prg (or .d64) carry the "name" from we.metadata.json, which is the name
 # the catalog registers the software under and the store clients look for.
 #
 # The launchers rewrite yape.conf in the SDL pref folder before every start:
@@ -38,9 +38,11 @@ esac
 
 TITLE=""
 GAME=""
-if [ -f metadata.json ]; then
-  TITLE=$(sed -n 's/.*"title"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' metadata.json | head -n 1)
-  GAME=$(sed -n 's/.*"name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' metadata.json | head -n 1)
+META=we.metadata.json
+[ -f "$META" ] || META=metadata.json
+if [ -f "$META" ]; then
+  TITLE=$(sed -n 's/.*"title"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$META" | head -n 1)
+  GAME=$(sed -n 's/.*"name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$META" | head -n 1)
 fi
 [ -n "$TITLE" ] || TITLE=$NAME
 [ -n "$GAME" ] || GAME=$NAME

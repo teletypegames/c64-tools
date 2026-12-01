@@ -10,7 +10,7 @@ SRC    = main.asm
 SRCS   = $(wildcard *.asm) $(wildcard gfx/*.asm)
 TARGET ?= $(PROJECT).prg
 
-METADATA = metadata.json
+METADATA = $(firstword $(wildcard we.metadata.json metadata.json) we.metadata.json)
 
 UNAME_S := $(shell uname -s)
 
