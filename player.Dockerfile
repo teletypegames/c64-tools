@@ -1,7 +1,7 @@
-# Player image for C64 and Plus/4 projects: packages a built .prg (or .d64) as native
+# Player image for C64, Plus/4 and C16 projects: packages a built .prg (or .d64) as native
 # linux/windows/mac bundles (yapeSDL; the mac app is cut down to its arm64
 # slice, Apple Silicon only). On the web a release plays in the update
-# server's EmulatorJS runtime, so the image builds no browser player. Shared by the c64 and plus4
+# server's EmulatorJS runtime, so the image builds no browser player. Shared by the c64, plus4 and c16
 # pipelines; the update server hands it to them as the `exporter` image.
 #
 # Build & push (the CI runner is linux/amd64):

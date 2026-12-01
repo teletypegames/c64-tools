@@ -78,7 +78,7 @@ docker buildx build --platform linux/amd64,linux/arm64 -f builder.Dockerfile \
 
 `player.Dockerfile` bakes the emulators the pipeline's `package` step wraps
 around the built `.prg` into `git.teletypegames.org/build/commodore-player`,
-shared by the c64 and plus4 pipelines (the update server hands it to them
+shared by the c64, plus4 and c16 pipelines (the update server hands it to them
 as the `exporter` image):
 
 - **yapeSDL** (upstream release binaries: the Debian `.deb` plus a copy of
@@ -86,15 +86,16 @@ as the `exporter` image):
   slice with `player/thin-arm64`, so it runs on Apple Silicon only) — the
   native players. yapeSDL has no command line switch for the machine type, so
   each bundle ships a launcher (`<game>`, `<game>.bat`, `<game>.command`) that
-  writes `EmulationLevel` into the user's `yape.conf` (2 = C64, 0 = Plus/4),
-  turns the speed/frame counter off (`DisplayFrameRate = 0`) and autostarts
+  writes `EmulationLevel` into the user's `yape.conf` (2 = C64, 0 = Plus/4 and C16)
+  and `RamMask` (`3fff` = 16 KB for the C16, `ffff` = 64 KB; every launcher
+  writes it, because `yape.conf` is shared by all the games), turns the speed/frame counter off (`DisplayFrameRate = 0`) and autostarts
   `<game>.prg`. `<game>` is the `name` in `metadata.json`: the
   catalog registers the software under it, and the store clients pick the
   program named after the software, so the launcher has to carry that name
   even when the pipeline's `<name>` (the repo slug or the marker's `name:`)
   differs from it.
 
-`player/commodore-pack <c64|plus4> <name> <version>` is the entry point the
+`player/commodore-pack <c64|plus4|c16> <name> <version>` is the entry point the
 pipeline calls; it expects `<name>-<version>.prg` or a disk image
 `<name>-<version>.d64` (and `metadata.json` for
 the title and the game name) in the working directory and writes
@@ -110,7 +111,7 @@ compiles every `src/**/*.c` except the `host/` folders. `format: clang-format` c
 style with the image's pinned clang-format, `test: host` builds and runs every
 `test/*_test.c` with gcc (`TEST_ROOT` is an empty folder), and `test: all` also runs every
 `test/*_sim.c` on Oscar64's emulator. The exact source sets are in the WarpEngine README
-(*The `c64` and `plus4` platforms*). A generated source carries `/* clang-format off */`.
+(*The `c64`, `plus4` and `c16` platforms*). A generated source carries `/* clang-format off */`.
 
 ## Disk releases
 
@@ -125,7 +126,7 @@ platform: c64
 media: d64
 ```
 
-The browser player is not built here: on the web a C64 or Plus/4 release plays
+The browser player is not built here: on the web a C64, Plus/4 or C16 release plays
 in the update server's EmulatorJS runtime (WarpEngine 3.1+, `/play/<name>/<version>`),
 which keeps EmulatorJS and the VICE cores once for every release.
 

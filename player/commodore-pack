@@ -1,5 +1,5 @@
 #!/bin/sh
-# commodore-pack <c64|plus4> <name> <version>
+# commodore-pack <c64|plus4|c16> <name> <version>
 #
 # Expects <name>-<version>.prg, or a disk image <name>-<version>.d64 (and
 # optionally metadata.json) in the working directory and produces, next to it:
@@ -12,8 +12,10 @@
 # the catalog registers the software under and the store clients look for.
 #
 # The launchers rewrite yape.conf in the SDL pref folder before every start:
-# EmulationLevel picks the machine, DisplayFrameRate = 0 hides the speed and
-# frame counter yapeSDL otherwise draws in the top right corner.
+# EmulationLevel picks the machine, RamMask its RAM (3fff = 16 KB for the C16,
+# ffff = 64 KB; yape.conf is shared by every game, so each launcher writes it),
+# DisplayFrameRate = 0 hides the speed and frame counter yapeSDL otherwise draws
+# in the top right corner.
 set -eu
 
 PLATFORM=${1:?platform}
@@ -28,8 +30,9 @@ done
 [ -n "$PROGRAM" ] || { echo "commodore-pack: neither $BASE.prg nor $BASE.d64 found" >&2; exit 1; }
 
 case "$PLATFORM" in
-  c64)   LEVEL=2; MACHINE="Commodore 64" ;;
-  plus4) LEVEL=0; MACHINE="Commodore Plus/4" ;;
+  c64)   LEVEL=2; RAMMASK=ffff; RAMSIZE="64 KB"; MACHINE="Commodore 64" ;;
+  plus4) LEVEL=0; RAMMASK=ffff; RAMSIZE="64 KB"; MACHINE="Commodore Plus/4" ;;
+  c16)   LEVEL=0; RAMMASK=3fff; RAMSIZE="16 KB"; MACHINE="Commodore 16" ;;
   *) echo "commodore-pack: unsupported platform '$PLATFORM'" >&2; exit 1 ;;
 esac
 
@@ -49,7 +52,7 @@ $TITLE ($MACHINE) version $VERSION
 Start the game with the launcher next to this file:
   $1
 
-The launcher sets yapeSDL to $MACHINE mode, hides the frame counter and
+The launcher sets yapeSDL to $MACHINE mode ($RAMSIZE RAM), hides the frame counter and
 autostarts $GAME$EXT.
 
 Controls (yapeSDL):
@@ -73,7 +76,7 @@ conf_dir=$1
 conf="$conf_dir/yape.conf"
 mkdir -p "$conf_dir"
 if [ -f "$conf" ]; then
-  grep -v -e '^EmulationLevel' -e '^DisplayFrameRate' "$conf" > "$conf.tmp" || true
+  grep -v -e '^EmulationLevel' -e '^RamMask' -e '^DisplayFrameRate' "$conf" > "$conf.tmp" || true
   mv "$conf.tmp" "$conf"
 else
   printf '[Yape configuration file]\n' > "$conf"
@@ -81,6 +84,7 @@ fi
 printf 'DisplayFrameRate = 0\n' >> "$conf"
 SH
   printf 'printf '"'"'EmulationLevel = %s\\n'"'"' >> "$conf"\n' "$LEVEL"
+  printf 'printf '"'"'RamMask = %s\\n'"'"' >> "$conf"\n' "$RAMMASK"
 }
 
 pack_dir() {
@@ -119,7 +123,7 @@ mkdir -p "$DIR"
 cp -r "$PLAYER_HOME/yapesdl/win-x64/." "$DIR/"
 cp "$PROGRAM" "$DIR/$GAME$EXT"
 cp "$PLAYER_HOME/LICENSES.txt" "$DIR/"
-PS="\$d = Join-Path \$env:APPDATA 'Gaia\\yapeSDL'; New-Item -ItemType Directory -Force \$d | Out-Null; \$p = Join-Path \$d 'yape.conf'; \$lines = @('[Yape configuration file]'); if (Test-Path \$p) { \$lines = @(Get-Content \$p | Where-Object { \$_ -notmatch '^(EmulationLevel|DisplayFrameRate)' }) }; \$lines += 'EmulationLevel = $LEVEL'; \$lines += 'DisplayFrameRate = 0'; Set-Content -Path \$p -Value \$lines"
+PS="\$d = Join-Path \$env:APPDATA 'Gaia\\yapeSDL'; New-Item -ItemType Directory -Force \$d | Out-Null; \$p = Join-Path \$d 'yape.conf'; \$lines = @('[Yape configuration file]'); if (Test-Path \$p) { \$lines = @(Get-Content \$p | Where-Object { \$_ -notmatch '^(EmulationLevel|RamMask|DisplayFrameRate)' }) }; \$lines += 'EmulationLevel = $LEVEL'; \$lines += 'RamMask = $RAMMASK'; \$lines += 'DisplayFrameRate = 0'; Set-Content -Path \$p -Value \$lines"
 printf '@echo off\r\ncd /d "%%~dp0"\r\npowershell -NoProfile -ExecutionPolicy Bypass -Command "%s"\r\nstart "" "%%~dp0YapeSDL.exe" "%%~dp0%s%s"\r\n' "$PS" "$GAME" "$EXT" > "$DIR/$GAME.bat"
 readme "$GAME.bat" "" | sed 's/$/\r/' > "$DIR/README.txt"
 pack_dir "$DIR"
