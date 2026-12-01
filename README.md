@@ -26,7 +26,7 @@ spirit as [tic80-tools](../tic80-tools).
   container image) and `play` (builds and plays the game in the host's
   EmulatorJS runtime).
 - `hello/main.asm` — a Hello World: clears the screen and prints `HELLO WORLD`.
-- `example-claude.md` → `CLAUDE.md` and `example-assets-readme.md` → `assets_src/README.md`, `example-paint.json` → `.warpengine/paint.json` (the shared C64 colours): a new game's graphics are `.aseprite` sources in `assets_src/` that WarpEngine Paint exports (`warpengine-paint`, the ttg plugin's `we-game-graphics` skill); never hand-written graphics data
+- `example-claude.md` → `CLAUDE.md` and `example-assets-readme.md` → `assets_src/README.md`, `example-paint.json` → `we.paint.json` (the shared C64 colours and, after the first export, every sprite's export settings): a new game's graphics are `.aseprite` sources in `assets_src/` that WarpEngine Paint exports (`warpengine-paint`, the ttg plugin's `we-game-graphics` skill); never hand-written graphics data
 - `warp-template.json` — what *WarpEngine: New Game* in the WarpEngine Toolbox
   copies from this repo: the Makefile, the VS Code tasks and `hello/main.asm` as
   `main.asm`, and under its `devcontainer` key the dev container (its files

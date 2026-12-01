@@ -5,7 +5,7 @@
     "hello/main.asm": "main.asm",
     "example-claude.md": "CLAUDE.md",
     "example-assets-readme.md": "assets_src/README.md",
-    "example-paint.json": ".warpengine/paint.json"
+    "example-paint.json": "we.paint.json"
   },
   "devcontainer": {
     "files": {
