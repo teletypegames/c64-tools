@@ -19,8 +19,9 @@
 FROM --platform=$BUILDPLATFORM debian:stable-slim AS oscar64
 
 # Oscar64's main branch: the v1.32.273 release miscompiles return values
-# (TTG Gate 64's tests on its emulator); bump with the tests run again.
-ARG OSCAR64_COMMIT=f194f93908dace0cce8af1d7ae6eef1830e71f78
+# (TTG Gate 64's tests on its emulator), and f194f93 builds Foxes Fighting
+# into a garbled picture; bump with the tests run again.
+ARG OSCAR64_COMMIT=709f58086854752f947208023c3e72f1d3e559eb
 ARG TARGETARCH
 ARG BUILDARCH
 
