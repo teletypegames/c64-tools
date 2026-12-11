@@ -14,7 +14,8 @@ spirit as [tic80-tools](../tic80-tools).
   the pipeline's version step, the rest (`name`, `title`, `author`, `desc`, `site`,
   `repo`, `license`) is what `SoftwareUpdater::C64Service` writes into
   the DB (`site` becomes the "Source Code", `repo` the "Repository"
-  external link).
+  external link). `tags` holds the catalog's named tags (`{ "origin": "original", "content": "ai_assisted" }`
+  on teletypegames.org; a tag left out keeps its catalog value).
 - `example-tasks.json` — VS Code `.vscode/tasks.json`: the make targets as
   `warpengine` tasks (`build`, `clean`, `rebuild`, and `run (VICE)`, which
   runs the build in a local VICE — it does not run in the dev container).
